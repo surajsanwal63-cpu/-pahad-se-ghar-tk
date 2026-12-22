@@ -1,216 +1,134 @@
 <!doctype html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pulse Lock</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>पहाड़ से घर तक</title>
 <style>
-:root {
-  --bg: #14121f;
-  --surface: #1f1c30;
-  --line: #33304a;
-  --fg: #f2efff;
-  --muted: #a8a3c4;
-  --amber: #ffc247;
-  --display: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  color-scheme: dark;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--bg); }
-body {
-  color: var(--fg);
-  font-family: var(--display);
-  display: flex; align-items: center; justify-content: center;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none; -webkit-user-select: none;
-}
-.board {
-  position: relative;
-  aspect-ratio: 2 / 3;
-  height: 100vh; height: 100dvh;
-  max-width: 100vw;
-  background: #0e0c18;
-  overflow: hidden;
-}
-@supports not (aspect-ratio: 2 / 3) { .board { width: 66.667vh; } }
-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-.hud {
-  position: absolute; top: 10px; right: 12px;
-  font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums;
-  color: var(--fg); pointer-events: none;
-}
-.ov {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 12px; text-align: center; padding: 24px; background: rgba(14, 12, 24, 0.88);
-}
-.ov[hidden] { display: none; }
-.ov h2 { margin: 0; font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; color: var(--amber); }
-.ov p { margin: 0; color: var(--muted); max-width: 28ch; line-height: 1.4; }
-.ov p.big { font-family: var(--mono); color: var(--fg); font-size: 2.2rem; max-width: none; }
-.ov .note { font-family: var(--mono); font-size: 0.9rem; }
-.btn {
-  font: inherit; font-weight: 800; font-size: 1.05rem; color: var(--bg); background: var(--fg);
-  border: 0; border-radius: 12px; padding: 12px 28px; cursor: pointer; touch-action: manipulation; margin-top: 6px;
-}
-.btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+:root{box-sizing:border-box;--bg:#eef1ed;--card:#fff;--ink:#17261c;--mut:#5d6b61;--brand:#14532d;--on:#fff;--buy:#f2a900;--line:#d8ded8;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1611;--card:#19231c;--ink:#e9f0ea;--mut:#9aab9f;--brand:#1f7a45;--line:#2d3b31;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1611;--card:#19231c;--ink:#e9f0ea;--mut:#9aab9f;--brand:#1f7a45;--line:#2d3b31;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--brand);color:var(--on);padding:10px 12px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brand);z-index:12}
+.w{max-width:960px;margin:auto}
+.top{display:flex;gap:6px;align-items:center}.top b{flex:1;font-size:1.25rem}
+input,textarea,select{width:100%;padding:10px;margin:4px 0;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+button{font:inherit;padding:8px 12px;border:0;border-radius:6px;background:var(--brand);color:var(--on);cursor:pointer}
+header button{background:#fff;color:#14532d}
+.buy{background:var(--buy);color:#17261c;font-weight:700}
+.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+main{padding:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.chips button{white-space:nowrap}
+.hero{background:var(--card);border-left:6px solid var(--buy);padding:14px;margin-bottom:10px;font-size:1.15rem;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card,.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.card{display:flex;flex-direction:column;gap:4px;margin:0}
+.pic{aspect-ratio:1;width:100%;object-fit:cover;border-radius:6px;background:var(--bg);display:grid;place-items:center;font-size:3rem;cursor:pointer}
+.star{align-self:start;background:#14663a;color:#fff;border-radius:4px;padding:0 6px;font-size:.85rem}
+.price{font-size:1.2rem;font-weight:700}.m{color:var(--mut)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="board" id="board">
-  <canvas id="cv" aria-label="Pulse Lock game board"></canvas>
-  <div class="hud" id="hud"></div>
-  <div class="ov" id="ov">
-    <h2 id="ovT">Pulse Lock</h2>
-    <p id="ovP">A ring grows from the centre. Tap when it sits inside the glowing band. Three misses and it is over.</p>
-    <p class="note" id="ovS"></p>
-    <button class="btn" id="go" type="button">Play</button>
-  </div>
-</div>
-
+<header><div class="w"><div class="top"><b id="name">पहाड़ से घर तक</b><button id="hb">होम</button><button id="cb">🛒 0</button><button id="ab" hidden>⚙ एडमिन</button></div>
+<input id="q" type="search" placeholder="सामान खोजें: दाल, अचार, जूस…"></div></header>
+<main class="w">
+<p id="status">लोड हो रहा है…</p>
+<section id="shopv"><div class="hero">पहाड़ का स्वाद और हुनर, सीधे आपके घर</div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
+<section id="detail" hidden></section>
+<section id="cart" hidden><h2>आपका कार्ट</h2><div id="items"></div><div class="box"><input id="cn" placeholder="आपका नाम"><textarea id="ca" placeholder="पूरा पता और पिन कोड"></textarea><button class="buy" id="order">WhatsApp पर ऑर्डर भेजें</button></div></section>
+<section id="login" hidden><div class="box"><h2>मालिक का लॉगिन</h2><input id="em" type="email" placeholder="ईमेल"><input id="pw" type="password" placeholder="पासवर्ड"><button id="in">लॉगिन</button></div></section>
+<section id="admin" hidden><h2>एडमिन पैनल</h2><button class="line" id="out">लॉगआउट</button>
+<div class="box"><h3>दुकान</h3><input id="shop" placeholder="दुकान का नाम" maxlength="30"><input id="wa" inputmode="numeric" placeholder="WhatsApp नंबर (91 के साथ)"><button id="saveShop">दुकान सेव करें</button></div>
+<div class="box"><h3>सामान जोड़ें या बदलें</h3><input id="pn" placeholder="सामान का नाम" maxlength="60"><input id="pp" type="number" min="1" placeholder="दाम (₹)"><select id="pc"></select><textarea id="pd" placeholder="वज़न, विवरण" maxlength="300"></textarea><label>फ़ोटो<input id="pf" type="file" accept="image/*"></label><button id="saveP">सामान सेव करें</button> <button class="line" id="clear">खाली करें</button></div>
+<div id="mine"></div></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-(function () {
-  var W = 360, H = 540;
-  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  var dpr = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = W * dpr; cv.height = H * dpr;
-
-  var C = { amber: '#ffc247', teal: '#3ddbb0', coral: '#ff6b5e', ink: '#f2efff', mute: '#a8a3c4', line: '#33304a', bg: '#0e0c18' };
-
-  var store = {
-    get: function (k) { try { return +localStorage.getItem('pulselock-' + k) || 0; } catch (e) { return 0; } },
-    set: function (k, v) { try { localStorage.setItem('pulselock-' + k, String(v)); } catch (e) {} }
-  };
-
-  var ac = null;
-  function beep(f, d, type, v) {
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
-      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-      o.type = type || 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(v || 0.05, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + (d || 0.08));
-      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + (d || 0.08));
-    } catch (e) {}
-  }
-
-  function tx(s, x, y, size, col) {
-    ctx.font = '500 ' + size + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-    ctx.fillStyle = col; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
-  }
-  function dots(n, total, y, col) {
-    for (var i = 0; i < total; i++) {
-      var x = W / 2 + (i - (total - 1) / 2) * 22;
-      ctx.beginPath(); ctx.arc(x, y, 6, 0, 6.2832);
-      if (i < n) { ctx.fillStyle = col; ctx.fill(); } else { ctx.strokeStyle = C.line; ctx.lineWidth = 2; ctx.stroke(); }
-    }
-  }
-
-  /* ---------- Pulse lock ---------- */
-  var G = {
-    id: 'pulse',
-    reset: function () { this.lives = 3; this.score = 0; this.level = 0; this.combo = 0; this.nextRound(); },
-    nextRound: function () {
-      this.level++; this.r = 0; this.tr = 55 + Math.random() * 85; this.tol = Math.max(7, 18 - this.level * 0.5);
-      this.sp = 100 + Math.min(160, this.level * 8); this.lock = null; this.pause = 0; this.res = null; this.msg = '';
-    },
-    resolve: function (ok, perfect, msg) {
-      this.lock = this.r; this.res = ok;
-      if (ok) {
-        this.combo++;
-        var p = 10 + (perfect ? 10 : 0) + this.combo * 2; this.score += p;
-        this.msg = (perfect ? 'Perfect +' : 'Nice +') + p; beep(perfect ? 880 : 660, 0.12);
-      } else {
-        this.combo = 0; this.lives--; this.msg = msg; beep(140, 0.2, 'sawtooth');
-      }
-      this.pause = ok ? 0.55 : 0.8;
-    },
-    update: function (dt) {
-      if (this.pause > 0) {
-        this.pause -= dt;
-        if (this.pause <= 0) { if (this.lives <= 0) end(); else this.nextRound(); }
-        return;
-      }
-      this.r += this.sp * dt;
-      if (this.r > this.tr + this.tol) this.resolve(false, false, 'Too slow');
-    },
-    down: function () {
-      if (this.pause > 0) return;
-      var d = Math.abs(this.r - this.tr);
-      if (d <= this.tol) this.resolve(true, d <= this.tol / 3);
-      else this.resolve(false, false, 'Too early');
-    },
-    draw: function () {
-      ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
-      var cx = W / 2, cy = H / 2 - 10;
-      ctx.beginPath(); ctx.arc(cx, cy, this.tr, 0, 6.2832);
-      ctx.lineWidth = this.tol * 2; ctx.strokeStyle = 'rgba(255,194,71,.25)'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, this.tr, 0, 6.2832);
-      ctx.lineWidth = 2; ctx.strokeStyle = C.amber; ctx.stroke();
-      var rad = this.lock !== null ? this.lock : this.r;
-      ctx.beginPath(); ctx.arc(cx, cy, Math.max(0, rad), 0, 6.2832);
-      ctx.lineWidth = 4; ctx.strokeStyle = this.lock === null ? C.ink : (this.res ? C.teal : C.coral); ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 6.2832); ctx.fillStyle = C.mute; ctx.fill();
-      dots(this.lives, 3, 30, C.amber);
-      if (this.msg) tx(this.msg, cx, H - 70, 20, this.res ? C.teal : C.coral);
-      if (this.combo > 1) tx('Combo x' + this.combo, cx, H - 38, 14, C.mute);
-    },
-    hud: function () { return 'Score ' + this.score; }
-  };
-
-  /* ---------- shell ---------- */
-  var hudEl = document.getElementById('hud');
-  var ov = document.getElementById('ov'), ovT = document.getElementById('ovT'), ovP = document.getElementById('ovP'), ovS = document.getElementById('ovS');
-  var goBtn = document.getElementById('go');
-  var state = 'ready', last = 0, lastHud = '';
-  var TAG = 'A ring grows from the centre. Tap when it sits inside the glowing band. Three misses and it is over.';
-
-  function showOv(title, para, small, btn, big) {
-    ovT.textContent = title; ovP.textContent = para; ovP.className = big ? 'big' : '';
-    ovS.textContent = small; goBtn.textContent = btn; ov.hidden = false;
-  }
-
-  function end() {
-    if (state !== 'play') return;
-    state = 'over';
-    var s = Math.floor(G.score), b = store.get(G.id), nb = s > b;
-    if (nb) store.set(G.id, s);
-    showOv('Game over', s + ' pts', nb ? 'New best!' : 'Best ' + b, 'Play again', true);
-    beep(120, 0.3, 'sawtooth');
-  }
-
-  function startPlay() { G.reset(); state = 'play'; ov.hidden = true; last = performance.now(); }
-
-  function frame(t) {
-    requestAnimationFrame(frame);
-    var dt = Math.min(0.033, (t - last) / 1000 || 0); last = t;
-    if (state === 'play') G.update(dt);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    G.draw();
-    var h = state === 'play' ? G.hud() : (state === 'over' ? G.hud() : '');
-    if (h !== lastHud) { hudEl.textContent = h; lastHud = h; }
-  }
-
-  cv.addEventListener('pointerdown', function (e) {
-    e.preventDefault();
-    if (state === 'play') G.down();
-  });
-  window.addEventListener('keydown', function (e) {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      if (state === 'play') G.down();
-      else if (!e.repeat) startPlay();
-    }
-  });
-  goBtn.addEventListener('click', startPlay);
-
-  G.reset();
-  showOv('Pulse Lock', TAG, 'Best ' + store.get(G.id), 'Play', false);
-  last = performance.now();
-  requestAnimationFrame(frame);
-})();
+// 1) Firebase console से अपनी config यहाँ डालें
+const firebaseConfig={apiKey:"AIzaSyDlaIMKvDt3mZDVRHEr2TdUoBhUP3oTUss",authDomain:"pahadi-dukaan-77c98.firebaseapp.com",projectId:"pahadi-dukaan-77c98",appId:"1:599150439855:web:344482d8c96cef5f5b535a"};
+// 2) अपने admin user की UID यहाँ डालें
+const ADMIN_UID="9PMPEO2F7GdzGWz8cD6WCJRijgm2";
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const btn=(x,f,c)=>{const b=el("button",x,c);b.onclick=f;return b};
+const CATS=["दाल और अनाज","अचार और जूस","मसाले","ऊनी कपड़े","हस्तशिल्प","अन्य"];
+let db,me,owner=false,products=[],reviews=[],shop={},cart={},cat="सब",view="shopv",cur=null,editing=null,oldImg="";
+CATS.forEach(c=>$("pc").append(new Option(c,c)));
+const say=t=>{$("status").textContent=t};
+async function run(f,ok){try{await f();say(ok)}catch(e){say("काम पूरा नहीं हुआ। दोबारा कोशिश करें।")}}
+function go(v){view=v;["shopv","detail","cart","admin","login"].forEach(i=>$(i).hidden=i!==v);say("");draw();scrollTo(0,0)}
+const rs=id=>reviews.filter(r=>r.pid===id&&r.stars>=1&&r.stars<=5);
+const rating=id=>{const a=rs(id);return a.length?"★ "+(a.reduce((s,r)=>s+Number(r.stars),0)/a.length).toFixed(1)+" ("+a.length+")":""};
+function pic(p){if(String(p.img).startsWith("data:image/")){const i=el("img",null,"pic");i.src=p.img;i.alt=p.name;return i}return el("div","🏔️","pic")}
+function add(id){cart[id]=(cart[id]||0)+1;draw();say("कार्ट में जुड़ गया।")}
+function card(p){const c=el("article",null,"card"),i=pic(p);i.onclick=()=>{cur=p.id;go("detail")};c.append(i,el("b",p.name));if(rating(p.id))c.append(el("span",rating(p.id),"star"));c.append(el("div","₹"+p.price,"price"),btn("कार्ट में डालें",()=>add(p.id),"buy"),btn("विवरण और रेटिंग",i.onclick,"line"));return c}
+function draw(){
+  $("cb").textContent="🛒 "+Object.values(cart).reduce((a,b)=>a+b,0);
+  $("chips").replaceChildren(...["सब",...CATS].map(c=>btn(c,()=>{cat=c;draw()},c===cat?"":"line")));
+  const q=$("q").value.trim().toLowerCase();
+  const list=products.filter(p=>(cat==="सब"||p.cat===cat)&&String(p.name).toLowerCase().includes(q));
+  $("grid").replaceChildren(...(list.length?list.map(card):[el("p","यहाँ अभी कोई सामान नहीं है।","m")]));
+  if(view==="detail"&&!$("detail").contains(document.activeElement))detail();
+  if(view==="cart")drawCart();
+  if(view==="admin")$("mine").replaceChildren(...products.map(p=>{const r=el("div",p.name+" · ₹"+p.price+" ","box");let sure=false;
+    const d=btn("हटाएँ",()=>{if(!sure){sure=true;d.textContent="पक्का हटाएँ?";return}run(()=>db.doc("products/"+p.id).delete(),"सामान हट गया।")},"line");
+    r.append(btn("बदलें",()=>{editing=p.id;oldImg=p.img||"";$("pn").value=p.name;$("pp").value=p.price;$("pc").value=p.cat||"अन्य";$("pd").value=p.desc||"";$("pn").focus()},"line"),d);return r}));
+}
+function detail(){
+  const p=products.find(x=>x.id===cur),d=$("detail");if(!p){d.replaceChildren(el("p","सामान नहीं मिला।"));return}
+  const box=el("div",null,"box"),i=pic(p);i.style.maxWidth="360px";
+  box.append(i,el("h2",p.name),el("div","₹"+p.price,"price"),el("p",p.desc||""),btn("कार्ट में डालें",()=>add(p.id),"buy"),el("h3","ग्राहकों की राय "+rating(p.id)));
+  rs(p.id).filter(r=>r.text).forEach(r=>box.append(el("p","★"+Number(r.stars)+" "+r.text)));
+  if(me){const mine=reviews.find(r=>r.id===p.id+"_"+me),s=el("select"),t=el("textarea");[5,4,3,2,1].forEach(n=>s.append(new Option("★".repeat(n),n)));t.placeholder="अपनी राय लिखें (सबको दिखेगी)";t.maxLength=200;
+    if(mine){s.value=mine.stars;t.value=mine.text||""}
+    box.append(s,t,btn("रेटिंग सेव करें",()=>run(()=>db.doc("reviews/"+p.id+"_"+me).set({pid:p.id,stars:Number(s.value),text:t.value.trim()}),"धन्यवाद, रेटिंग सेव हो गई।")))}
+  d.replaceChildren(box);
+}
+function chosen(){return products.filter(p=>cart[p.id])}
+function drawCart(){
+  const l=chosen().map(p=>{const r=el("div",p.name+" × "+cart[p.id]+" = ₹"+p.price*cart[p.id]+" ","box");r.append(btn("−",()=>{if(--cart[p.id]<1)delete cart[p.id];draw()},"line"),btn("+",()=>add(p.id),"line"));return r});
+  l.push(el("p",l.length?"कुल: ₹"+chosen().reduce((s,p)=>s+p.price*cart[p.id],0):"कार्ट खाली है।","price"));$("items").replaceChildren(...l);
+}
+$("order").onclick=()=>{
+  const n=$("cn").value.trim(),a=$("ca").value.trim();
+  if(!chosen().length||!n||!a){say("कार्ट में सामान डालें और नाम, पता लिखें।");return}
+  if(!shop.wa){say("दुकान का WhatsApp नंबर अभी नहीं जोड़ा गया है।");return}
+  const m="नया ऑर्डर\n"+chosen().map(p=>p.name+" × "+cart[p.id]+" = ₹"+p.price*cart[p.id]).join("\n")+"\nकुल: ₹"+chosen().reduce((s,p)=>s+p.price*cart[p.id],0)+"\nनाम: "+n+"\nपता: "+a;
+  const link=el("a");link.href="https://wa.me/"+String(shop.wa).replace(/\D/g,"")+"?text="+encodeURIComponent(m);link.target="_blank";link.rel="noopener";document.body.append(link);link.click();link.remove();
+};
+$("hb").onclick=()=>go("shopv");$("cb").onclick=()=>go("cart");$("ab").onclick=()=>go("admin");
+$("q").oninput=()=>{if(view!=="shopv")go("shopv");else draw()};
+function reset(){editing=null;oldImg="";["pn","pp","pd","pf"].forEach(i=>$(i).value="")}
+$("clear").onclick=reset;
+$("saveShop").onclick=()=>run(()=>db.doc("config/shop").set({name:$("shop").value.trim(),wa:$("wa").value.replace(/\D/g,"")}),"दुकान सेव हो गई।");
+$("saveP").onclick=()=>{
+  const name=$("pn").value.trim(),price=Number($("pp").value),f=$("pf").files[0];
+  if(!name||!(price>0)){say("सामान का नाम और दाम लिखें।");return}
+  say("सेव हो रहा है…");
+  run(async()=>{const img=f?await small(f):oldImg;await db.doc("products/"+(editing||Date.now().toString(36))).set({name,price,cat:$("pc").value,desc:$("pd").value.trim(),img});reset()},"सामान सेव हो गया।");
+};
+// फ़ोटो को छोटा करके database में रखते हैं
+async function small(f){const b=await createImageBitmap(f),k=Math.min(1,600/Math.max(b.width,b.height)),c=el("canvas");c.width=b.width*k;c.height=b.height*k;c.getContext("2d").drawImage(b,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.7)}
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();db=firebase.firestore();
+const fail=()=>say("जानकारी लोड नहीं हुई। Firebase setup जाँचें।");
+auth.onAuthStateChanged(u=>{
+  if(!u){auth.signInAnonymously().catch(fail);return}
+  me=u.uid;owner=!u.isAnonymous&&u.uid===ADMIN_UID;$("ab").hidden=!owner;
+  if(owner&&view==="login")go("admin");else if(!owner&&view==="admin")go("shopv");
+});
+const hash=()=>{if(location.hash==="#admin")go(owner?"admin":"login")};
+addEventListener("hashchange",hash);hash();
+$("in").onclick=()=>auth.signInWithEmailAndPassword($("em").value.trim(),$("pw").value).then(()=>{$("pw").value=""}).catch(()=>say("ईमेल या पासवर्ड गलत है।"));
+$("out").onclick=()=>auth.signOut().then(()=>go("shopv"));
+db.doc("config/shop").onSnapshot(s=>{shop=s.exists?s.data():{};$("name").textContent=shop.name||"पहाड़ से घर तक";$("shop").value=shop.name||"";$("wa").value=shop.wa||""},fail);
+db.collection("products").onSnapshot(s=>{products=s.docs.map(d=>({id:d.id,...d.data()}));if(view!=="login")say("");draw()},fail);
+db.collection("reviews").onSnapshot(s=>{reviews=s.docs.map(d=>({id:d.id,...d.data()}));draw()},fail);
 </script>
 </body>
 </html>
